@@ -1,8 +1,5 @@
 # Agent guide for tidy-maven-plugin
 
-This file is for automated agents and human contributors working on this repository. It records
-what the code and the POMs do not make obvious.
-
 ## Layout
 
 - One module with two goals in `org.codehaus.mojo.tidy`: `pom` (`PomMojo`) rewrites a POM in place,
@@ -17,13 +14,15 @@ what the code and the POMs do not make obvious.
 
 - On a local build Spotless applies the formatting; it also reformats Markdown, so run
   `mvn spotless:apply` after editing the README or this file.
-- The parent, `mojo-parent`, sets `maven.compiler.release` to 8, so main code must use the Java 8
-  API.
+- Use the Java 8 API in main code (`mojo-parent` sets `maven.compiler.release` to 8).
 - The plugin compiles against the latest Maven 3.9.x (`mavenVersion`) and declares a literal
   `<prerequisites><maven>3.9.0</maven>`; keep the two apart, so raising `mavenVersion` does not
   raise the prerequisite.
 
 ## Unit tests
+
+For formatting changes, compare the rewritten POM and run the goal again to verify that the second
+pass leaves it unchanged.
 
 - JUnit 5 only. `PomTidyTest` is parameterized over directories in
   `src/test/resources/org/codehaus/mojo/tidy/task/`: each holds a `pom.xml` and the `pom-expected.xml`
@@ -45,8 +44,7 @@ what the code and the POMs do not make obvious.
 
   The tests have no `setup-*` projects.
 
-- They run in parallel, one per CPU core (`invoker.parallelThreads` 1C), so a test must not depend
-  on another test's output.
+- Keep fixtures independent. Invoker runs one test per core (`invoker.parallelThreads` 1C).
 
 - The forked builds get `JAVA_TOOL_OPTIONS=-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`, so every JVM
   prints a `Picked up JAVA_TOOL_OPTIONS` line on stderr.
@@ -67,14 +65,11 @@ what the code and the POMs do not make obvious.
 - `.github/workflows/maven.yml` calls the shared `maven-verify.yml` workflow of `mojohaus/.github`.
   Branches in this repository build under the push event, so look at the push run for a pull request
   from a same-repository branch.
-- Pull requests are squash- or rebase-merged; merge commits are disabled. Release Drafter builds
-  the release notes from the titles and labels, so the title should describe the change for a
-  user.
+- Squash or rebase only. Release Drafter uses PR titles and labels, so describe the change for users.
 
 ## Documentation updates
 
-A change that users or contributors can notice ships with the documentation it affects, in the same
-pull request. A refactor with no visible effect needs none.
+Update affected docs in the same PR for user or contributor changes. Internal refactors need no docs.
 
 - The goal pages are generated from the Javadoc of `PomMojo`, `CheckMojo` and `TidyMojo`: a new or
   changed parameter gets a description, its `property` name, its default and an `@since` with the
