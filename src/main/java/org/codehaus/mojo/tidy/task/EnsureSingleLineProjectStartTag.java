@@ -58,26 +58,14 @@ class EnsureSingleLineProjectStartTag implements TidyTask {
 
     @Override
     public String tidyPom(String pom, Format format) throws XMLStreamException {
-        final String modelVersion = identifyModelVersion(pom);
-        if ("4.1.0".equals(modelVersion)) {
-            return tidy41Pom(pom);
-        }
-        return tidy40Pom(pom);
-    }
-
-    private String tidy40Pom(String pom) throws XMLStreamException {
+        boolean model41 = "4.1.0".equals(identifyModelVersion(pom));
         XMLEventReader eventReader = createEventReaderForPom(pom);
         try {
-            return tidyProjectStartTag(pom, eventReader, PROJECT_START_TAG, PROJECT_4_0_ATTRIBUTES);
-        } finally {
-            eventReader.close();
-        }
-    }
-
-    private String tidy41Pom(String pom) throws XMLStreamException {
-        XMLEventReader eventReader = createEventReaderForPom(pom);
-        try {
-            return tidyProjectStartTag(pom, eventReader, PROJECT_4_1_START_TAG, PROJECT_4_1_ATTRIBUTES);
+            return tidyProjectStartTag(
+                    pom,
+                    eventReader,
+                    model41 ? PROJECT_4_1_START_TAG : PROJECT_START_TAG,
+                    model41 ? PROJECT_4_1_ATTRIBUTES : PROJECT_4_0_ATTRIBUTES);
         } finally {
             eventReader.close();
         }
