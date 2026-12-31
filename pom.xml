@@ -75,6 +75,8 @@
   </scm>
 
   <properties>
+    <!-- Mojo Parent 98 pins Groovy 4.0.33, which cannot read JDK 28 class files. -->
+    <maven-invoker-plugin.groovy.version>4.0.34</maven-invoker-plugin.groovy.version>
     <!-- run the ITs in parallel, one per CPU core -->
     <invoker.parallelThreads>1C</invoker.parallelThreads>
     <project.build.outputTimestamp>2026-12-06T01:18:36Z</project.build.outputTimestamp>
